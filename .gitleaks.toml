@@ -1,0 +1,8 @@
+# The examples/ corpus intentionally contains fake credentials so the scanner has
+# something to find. Everything else in the repository is scanned normally.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Intentional fake secrets in the test corpus"
+paths = ['''^examples/''']
