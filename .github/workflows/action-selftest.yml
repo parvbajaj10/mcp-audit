@@ -1,0 +1,40 @@
+name: Action self-test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  clean-corpus-passes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./
+        id: scan
+        with:
+          paths: examples/clean/.mcp.json
+          tools: examples/benign-tools.json
+          fail-on: low
+      - run: test -s "${{ steps.scan.outputs.sarif }}"
+
+  risky-corpus-fails:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./
+        id: scan
+        continue-on-error: true
+        with:
+          paths: examples/risky/claude_desktop_config.json
+          tools: examples/poisoned-tools.json
+      - name: The action must have failed on the risky corpus
+        if: steps.scan.outcome != 'failure'
+        run: exit 1

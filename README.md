@@ -163,6 +163,8 @@ order and whitespace do not cause false alarms. Any change is MCP111, any new to
 
 ### In CI (GitHub code scanning)
 
+mcp-audit ships as a GitHub Action:
+
 ```yaml
 name: mcp-audit
 on: [pull_request, push]
@@ -174,11 +176,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: pipx run --spec git+https://github.com/parvbajaj10/mcp-audit@v0.1.0 mcp-audit scan --no-discover .mcp.json .vscode/mcp.json -f sarif -o mcp-audit.sarif --fail-on critical
-      - uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+      - uses: parvbajaj10/mcp-audit@v0.1.0
+        id: mcp
         with:
-          sarif_file: mcp-audit.sarif
+          paths: .mcp.json .vscode/mcp.json
+          fail-on: high
+      - if: always()
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          sarif_file: ${{ steps.mcp.outputs.sarif }}
 ```
+
+The action passes its inputs to the scanner through environment variables rather than
+interpolating them into shell, so it is not itself a script-injection sink. Pin it to a commit
+SHA in production, as with any third-party action.
 
 Each SARIF rule carries a `security-severity` score and `owasp-llm-*` tags, so GitHub sorts and
 filters the alerts like any other code-scanning result.

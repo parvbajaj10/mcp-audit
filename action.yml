@@ -1,0 +1,62 @@
+name: mcp-audit
+description: Scan MCP client configs and tool definitions for secrets, supply-chain risk, tool poisoning and rug pulls (SARIF output).
+author: Parv Bajaj
+branding:
+  icon: shield
+  color: red
+
+inputs:
+  paths:
+    description: Space-separated MCP config files to scan. Missing files are skipped.
+    default: ".mcp.json .vscode/mcp.json .cursor/mcp.json"
+  tools:
+    description: Space-separated tools/list JSON files ([SERVER=]FILE) to analyse.
+    default: ""
+  lockfile:
+    description: Lockfile created by `mcp-audit pin`, to detect changed tool definitions.
+    default: ""
+  fail-on:
+    description: Fail the step if any finding is at or above this severity (info, low, medium, high, critical).
+    default: high
+  sarif:
+    description: Path of the SARIF report to write (upload it with github/codeql-action/upload-sarif).
+    default: mcp-audit.sarif
+
+outputs:
+  sarif:
+    description: Path of the SARIF report.
+    value: ${{ steps.scan.outputs.sarif }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: "3.12"
+    - name: Install mcp-audit
+      shell: bash
+      run: python -m pip install --quiet "$GITHUB_ACTION_PATH"
+    - name: Scan
+      id: scan
+      shell: bash
+      # Inputs are passed through the environment, never interpolated into the script,
+      # so a malicious input value cannot inject shell commands.
+      env:
+        INPUT_PATHS: ${{ inputs.paths }}
+        INPUT_TOOLS: ${{ inputs.tools }}
+        INPUT_LOCKFILE: ${{ inputs.lockfile }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_SARIF: ${{ inputs.sarif }}
+      run: |
+        set -euo pipefail
+        args=(scan --no-discover)
+        read -r -a paths <<< "$INPUT_PATHS"
+        for p in "${paths[@]}"; do
+          if [ -f "$p" ]; then args+=("$p"); else echo "skipping missing $p"; fi
+        done
+        read -r -a tools <<< "$INPUT_TOOLS"
+        for t in "${tools[@]}"; do args+=(--tools "$t"); done
+        if [ -n "$INPUT_LOCKFILE" ]; then args+=(--lock "$INPUT_LOCKFILE"); fi
+        echo "sarif=$INPUT_SARIF" >> "$GITHUB_OUTPUT"
+        mcp-audit "${args[@]}" --fail-on critical || true            # human-readable log
+        mcp-audit "${args[@]}" -f sarif -o "$INPUT_SARIF" --fail-on "$INPUT_FAIL_ON"
