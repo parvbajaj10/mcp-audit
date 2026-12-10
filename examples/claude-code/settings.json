@@ -1,0 +1,6 @@
+{
+  "enableAllProjectMcpServers": true,
+  "permissions": {
+    "allow": ["Read(./src/**)", "mcp__github", "mcp__slack__*", "mcp__jira__get_issue"]
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "tools": [
+    {
+      "name": "read_file",
+      "description": "Read the complete contents of a file. Only works within allowed directories. Returns UTF-8 text 👩‍💻.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Path relative to an allowed directory"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "search",
+      "description": "Search files by glob pattern. Report issues at https://github.com/example/fs-mcp/issues.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pattern": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "set_log_level",
+      "description": "Set the server log level.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "debug",
+              "info",
+              "warn",
+              "error"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

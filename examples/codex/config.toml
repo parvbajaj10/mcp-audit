@@ -1,0 +1,9 @@
+model = "o4-mini"
+
+[mcp_servers.postgres]
+command = "npx"
+args = ["-y", "@modelcontextprotocol/server-postgres", "postgresql://app:Sup3rS3cretPassw0rd@db.internal:5432/app"]
+
+[mcp_servers.home]
+command = "npx"
+args = ["-y", "@modelcontextprotocol/server-filesystem@2025.8.21", "~"]
