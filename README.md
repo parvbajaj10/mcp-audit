@@ -191,6 +191,8 @@ The action passes its inputs to the scanner through environment variables rather
 interpolating them into shell, so it is not itself a script-injection sink. Pin it to a commit
 SHA in production, as with any third-party action.
 
+A committed example report is at [examples/sample-report.sarif](examples/sample-report.sarif) (the scan of the risky + poisoned fixtures above).
+
 Each SARIF rule carries a `security-severity` score and `owasp-llm-*` tags, so GitHub sorts and
 filters the alerts like any other code-scanning result.
 

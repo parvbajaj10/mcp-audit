@@ -11,3 +11,6 @@ dist/
 coverage.xml
 *.sarif
 mcp-audit.lock.json
+
+# keep the committed proof-of-output sample
+!examples/sample-report.sarif
